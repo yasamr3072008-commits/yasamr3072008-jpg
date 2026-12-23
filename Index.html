@@ -1,5 +1,129 @@
-<h1>yasamr3072008</h1>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For you</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--code:#9d98a8;--pink:#ff7fa8;--paper:#f6eef1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--paper)}
+#intro{height:100%;display:flex;flex-direction:column}
+canvas{background:radial-gradient(at 20% 0,#2a1d10,#000 70%);flex:1;min-height:0;width:100%}
+pre{display:none!important;height:30%;margin:0;padding:0 14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font:11px/1.6 'Fira Code',monospace;color:var(--code);white-space:pre}
+button{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#000;color:var(--paper);border:1px solid var(--pink);border-radius:20px;padding:8px 16px;cursor:pointer}
+#us{display:none;position:relative;z-index:0;max-width:none;height:100%;padding:0;overflow:hidden;box-sizing:border-box;text-align:center}
+#us::before{content:'';position:fixed;inset:0;z-index:-2;background:linear-gradient(135deg,#0a0002,#240308,#0f0003,#30050c,#0a0002);background-size:400% 400%;animation:flow 16s ease-in-out infinite alternate}
+@keyframes flow{from{background-position:0 0}to{background-position:100% 100%}}
+h1{position:absolute;top:3%;left:0;right:0;margin:0;font:600 48px 'Caveat',cursive;color:#ffd5dd;z-index:2}
+#pics{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+#pics figure{margin:0;height:100%;width:100%;padding:12vh 16px 6vh;box-sizing:border-box;border:0;display:grid;place-items:center;scroll-snap-align:start}
+#pics figure img{width:100%;height:100%;min-height:0;object-fit:contain;border-radius:14px}
+#pics figure.msg{color:#ffe3e9;font:600 34px/1.4 'Caveat',cursive;text-align:center;place-content:center;padding:12vh 56px}
+.b{position:fixed;bottom:-90px;z-index:-1;width:var(--s);height:var(--s);background:#8f0b1f;transform:rotate(45deg);animation:up var(--t) linear infinite}
+.b::before,.b::after{content:'';position:absolute;width:100%;height:100%;border-radius:50%;background:inherit}
+.b::before{left:-50%}.b::after{top:-50%}
+@keyframes up{from{translate:0 0}to{translate:0 -125vh}}
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <canvas id="c"></canvas>
+  <button id="skip">Skip</button>
+</div>
+
+<main id="us">
+  <h1>You and me</h1>
+  <div id="pics"></div>
+</main>
 
 <script>
-alert("تم سحب ملفاتك")
+// ضع مسارات صورك هنا (بعد رفعها داخل مجلد images على جيت هاب)
+const PHOTOS = [
+  'images/1.jpg',
+  'images/2.jpg',
+  'images/3.jpg'
+];
+
+// الرسائل التي تظهر بين الصور (يمكنك تعديلها أو حذفها)
+const MESSAGES = [
+  'Every moment with you is my favorite memory.',
+  'Thank you for being in my life.'
+];
+
+// تجهيز معرض الصور
+const pics = document.getElementById('pics');
+PHOTOS.forEach((src, i) => {
+  const fig = document.createElement('figure');
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = `Photo ${i + 1}`;
+  fig.appendChild(img);
+  pics.appendChild(fig);
+
+  if (MESSAGES[i]) {
+    const msg = document.createElement('figure');
+    msg.className = 'msg';
+    msg.textContent = MESSAGES[i];
+    pics.appendChild(msg);
+  }
+});
+
+// حركة القلوب الطائرة في الخلفية
+const us = document.getElementById('us');
+const intro = document.getElementById('intro');
+
+function showGallery() {
+  intro.style.display = 'none';
+  us.style.display = 'block';
+  for (let i = 0; i < 15; i++) {
+    const b = document.createElement('div');
+    b.className = 'b';
+    b.style.left = Math.random() * 100 + 'vw';
+    b.style.setProperty('--s', (12 + Math.random() * 18) + 'px');
+    b.style.setProperty('--t', (8 + Math.random() * 10) + 's');
+    b.style.animationDelay = (Math.random() * 5) + 's';
+    us.appendChild(b);
+  }
+}
+
+document.getElementById('skip').onclick = showGallery;
+
+// أنيميشن بسيط للبداية على الـ Canvas
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let w, h;
+function resize() {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const dots = Array.from({ length: 120 }, () => ({
+  x: w / 2 + (Math.random() - 0.5) * 180,
+  y: h / 2 + (Math.random() - 0.5) * 180,
+  r: 1.5 + Math.random() * 2.5,
+  a: Math.random() * Math.PI * 2,
+  s: 0.01 + Math.random() * 0.02
+}));
+
+function draw() {
+  if (intro.style.display === 'none') return;
+  ctx.clearRect(0, 0, w, h);
+  dots.forEach(d => {
+    d.a += d.s;
+    const x = d.x + Math.cos(d.a) * 15;
+    const y = d.y + Math.sin(d.a) * 15;
+    ctx.beginPath();
+    ctx.arc(x, y, d.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff7fa8';
+    ctx.fill();
+  });
+  requestAnimationFrame(draw);
+}
+draw();
 </script>
+</body>
+</html>
